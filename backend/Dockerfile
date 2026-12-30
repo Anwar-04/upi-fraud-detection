@@ -19,6 +19,6 @@ WORKDIR /app/backend
 
 EXPOSE 8000
 
-# Production: gunicorn with Uvicorn workers for concurrency.
-# Workers = 2 * CPU + 1 is the rule of thumb; we use 2 for memory-safe defaults.
-CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", "-w", "2", "-b", "0.0.0.0:8000", "--timeout", "120"]
+# Single Uvicorn worker: fits Render's 512 MB tier, avoids duplicate
+# in-process simulator loops / SQLite locks, and respects Render's $PORT.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
